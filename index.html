@@ -1,0 +1,2708 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gambling Game - 命运赌场</title>
+    <link href="https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&family=Cinzel:wght@400;700&family=Ringbearer&family=MedievalSharp&family=Pirata+One&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        /* ==================== 风格切换器 ==================== */
+        .theme-switcher {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1001;
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            max-width: 200px;
+            justify-content: flex-end;
+        }
+
+        .theme-btn {
+            padding: 8px 12px;
+            border: 2px solid;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.3s ease;
+            font-family: 'Courier New', monospace;
+        }
+
+        .theme-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .theme-btn.active {
+            transform: scale(1.1);
+            font-weight: bold;
+        }
+
+        /* 哥特风格按钮 */
+        .theme-btn.gothic {
+            background: linear-gradient(180deg, #2a0a0a, #1a0505);
+            border-color: #8b0000;
+            color: #cc6666;
+        }
+        .theme-btn.gothic:hover, .theme-btn.gothic.active {
+            box-shadow: 0 0 15px rgba(139, 0, 0, 0.8);
+            color: #ff6666;
+        }
+
+        /* 指环王风格按钮 */
+        .theme-btn.lotr {
+            background: linear-gradient(180deg, #2a2a1a, #1a1a0a);
+            border-color: #8b7500;
+            color: #d4af37;
+        }
+        .theme-btn.lotr:hover, .theme-btn.lotr.active {
+            box-shadow: 0 0 15px rgba(212, 175, 55, 0.8);
+            color: #ffd700;
+        }
+
+        /* 天空之城风格按钮 */
+        .theme-btn.laputa {
+            background: linear-gradient(180deg, #1a3a4a, #0a2a3a);
+            border-color: #4aa8c7;
+            color: #7ec8e3;
+        }
+        .theme-btn.laputa:hover, .theme-btn.laputa.active {
+            box-shadow: 0 0 15px rgba(126, 200, 227, 0.8);
+            color: #a8e6ff;
+        }
+
+        /* 海贼王风格按钮 */
+        .theme-btn.onepiece {
+            background: linear-gradient(180deg, #4a2a1a, #3a1a0a);
+            border-color: #c9a227;
+            color: #f4d03f;
+        }
+        .theme-btn.onepiece:hover, .theme-btn.onepiece.active {
+            box-shadow: 0 0 15px rgba(244, 208, 63, 0.8);
+            color: #fff700;
+        }
+
+        /* ==================== 基础样式 ==================== */
+        body {
+            min-height: 100vh;
+            font-family: 'Courier New', monospace;
+            overflow-x: hidden;
+            transition: all 0.5s ease;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+            transition: all 0.5s ease;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+            padding-top: 70px;
+        }
+
+        .header {
+            text-align: center;
+            padding: 30px 0;
+            margin-bottom: 20px;
+            position: relative;
+            transition: all 0.5s ease;
+        }
+
+        .header::before,
+        .header::after {
+            font-size: 30px;
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            transition: all 0.5s ease;
+        }
+
+        .header::before {
+            left: 20px;
+        }
+
+        .header::after {
+            right: 20px;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            letter-spacing: 5px;
+            transition: all 0.5s ease;
+        }
+
+        .header .subtitle {
+            margin-top: 10px;
+            font-style: italic;
+            transition: all 0.5s ease;
+        }
+
+        .money-display {
+            border-radius: 10px;
+            padding: 15px 30px;
+            text-align: center;
+            margin-bottom: 20px;
+            transition: all 0.5s ease;
+        }
+
+        /* ==================== 哥特风格 ==================== */
+        body.gothic {
+            background:
+                radial-gradient(ellipse at top, #1a0808 0%, transparent 50%),
+                radial-gradient(ellipse at bottom, #200505 0%, transparent 50%),
+                linear-gradient(180deg, #050000 0%, #0a0505 50%, #080202 100%);
+            color: #8b0000;
+        }
+
+        body.gothic::before {
+            background:
+                url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60' viewBox='0 0 60 60'%3E%3Cpath d='M30 5 L32 25 L30 28 L28 25 Z' fill='%23330000' opacity='0.4'/%3E%3Cpath d='M30 55 L32 35 L30 32 L28 35 Z' fill='%23330000' opacity='0.4'/%3E%3Cpath d='M5 30 L25 28 L28 30 L25 32 Z' fill='%23330000' opacity='0.4'/%3E%3Cpath d='M55 30 L35 28 L32 30 L35 32 Z' fill='%23330000' opacity='0.4'/%3E%3Ccircle cx='30' cy='30' r='3' fill='%23440000' opacity='0.3'/%3E%3C/svg%3E") repeat,
+                url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200' viewBox='0 0 200 200'%3E%3Ccircle cx='100' cy='100' r='80' fill='none' stroke='%23200000' stroke-width='1' opacity='0.15'/%3E%3Ccircle cx='100' cy='100' r='60' fill='none' stroke='%23300000' stroke-width='0.5' opacity='0.1'/%3E%3Cpath d='M100 20 L100 180 M20 100 L180 100' stroke='%23250000' stroke-width='0.5' opacity='0.08'/%3E%3C/svg%3E") repeat;
+            animation: gothicPulse 8s ease-in-out infinite;
+        }
+
+        @keyframes gothicPulse {
+            0%, 100% { opacity: 0.8; }
+            50% { opacity: 1; }
+        }
+
+        body.gothic .header {
+            border-bottom: 3px double #8b0000;
+            background: linear-gradient(180deg, transparent, rgba(139, 0, 0, 0.1), transparent);
+        }
+
+        body.gothic .header::before,
+        body.gothic .header::after {
+            content: '⛧';
+            color: #aa0000;
+            text-shadow: 0 0 10px #ff0000, 0 0 20px #8b0000;
+            animation: iconGlow 3s ease-in-out infinite;
+        }
+
+        @keyframes iconGlow {
+            0%, 100% { opacity: 0.6; transform: translateY(-50%) scale(1); }
+            50% { opacity: 1; transform: translateY(-50%) scale(1.1); }
+        }
+
+        body.gothic .header h1 {
+            font-family: 'UnifrakturMaguntia', cursive;
+            color: #cc0000;
+            text-shadow:
+                0 0 5px #ff0000,
+                0 0 10px #ff0000,
+                0 0 20px #8b0000,
+                0 0 40px #660000,
+                3px 3px 6px #000;
+            letter-spacing: 8px;
+        }
+
+        body.gothic .header .subtitle {
+            font-family: 'Cinzel', serif;
+            color: #884444;
+            text-shadow: 0 0 10px rgba(139, 0, 0, 0.5);
+        }
+
+        body.gothic .money-display {
+            background:
+                linear-gradient(180deg, rgba(30, 5, 5, 0.9), rgba(15, 2, 2, 0.95)),
+                radial-gradient(ellipse at center, rgba(139, 0, 0, 0.2), transparent);
+            border: 2px solid #8b0000;
+            box-shadow:
+                inset 0 0 30px rgba(139, 0, 0, 0.4),
+                inset 0 0 60px rgba(80, 0, 0, 0.2),
+                0 0 20px rgba(139, 0, 0, 0.6),
+                0 5px 15px rgba(0, 0, 0, 0.5);
+        }
+
+        body.gothic .money-display span {
+            color: #ff6666;
+            text-shadow: 0 0 10px #ff4444, 0 0 20px #cc0000;
+        }
+
+        body.gothic .gothic-decoration {
+            color: #660000;
+            text-shadow: 0 0 15px #8b0000;
+            animation: decorPulse 4s ease-in-out infinite;
+        }
+
+        @keyframes decorPulse {
+            0%, 100% { opacity: 0.5; letter-spacing: 10px; }
+            50% { opacity: 0.8; letter-spacing: 15px; }
+        }
+
+        body.gothic .terminal {
+            background:
+                linear-gradient(180deg, rgba(13, 5, 5, 0.98) 0%, rgba(20, 8, 8, 0.98) 100%),
+                radial-gradient(ellipse at top, rgba(139, 0, 0, 0.1), transparent);
+            border: 3px solid #8b0000;
+            box-shadow:
+                inset 0 0 80px rgba(139, 0, 0, 0.15),
+                inset 0 0 20px rgba(0, 0, 0, 0.8),
+                0 0 40px rgba(139, 0, 0, 0.5),
+                0 10px 30px rgba(0, 0, 0, 0.7);
+        }
+
+        body.gothic .terminal::before {
+            content: '⛧ TERMINAL INFERNALIS ⛧';
+            background: linear-gradient(90deg, #0a0303, #0d0505, #0a0303);
+            color: #aa0000;
+            text-shadow: 0 0 10px #ff0000;
+            padding: 0 20px;
+        }
+
+        body.gothic .output-line.title { color: #ff4444; text-shadow: 0 0 8px #ff0000, 0 0 15px #aa0000; font-weight: bold; }
+        body.gothic .output-line.info { color: #aa8888; }
+        body.gothic .output-line.menu { color: #dd6666; text-shadow: 0 0 5px rgba(255, 0, 0, 0.3); }
+        body.gothic .output-line.win { color: #ffcc00; text-shadow: 0 0 15px #ffd700, 0 0 30px #ff8800; }
+        body.gothic .output-line.lose { color: #664444; }
+        body.gothic .output-line.art { color: #aa5555; }
+        body.gothic .output-line.prompt { color: #ff6666; text-shadow: 0 0 5px #ff0000; }
+
+        body.gothic .game-btn {
+            background: linear-gradient(180deg, #2a0808, #180404, #100202);
+            border: 2px solid #8b0000;
+            color: #dd6666;
+            box-shadow:
+                inset 0 1px 0 rgba(255, 100, 100, 0.1),
+                0 4px 10px rgba(0, 0, 0, 0.5);
+        }
+        body.gothic .game-btn:hover {
+            background: linear-gradient(180deg, #3a0a0a, #280808, #1a0404);
+            box-shadow:
+                0 0 25px rgba(139, 0, 0, 0.7),
+                0 0 50px rgba(139, 0, 0, 0.4),
+                inset 0 1px 0 rgba(255, 100, 100, 0.2);
+            color: #ff8888;
+            border-color: #aa0000;
+        }
+
+        body.gothic .dice-btn {
+            background: linear-gradient(180deg, #1a0606, #100303);
+            border: 2px solid #660000;
+            color: #bb6666;
+        }
+        body.gothic .dice-btn:hover {
+            background: linear-gradient(180deg, #280808, #1a0505);
+            border-color: #990000;
+            color: #dd7777;
+            box-shadow: 0 0 15px rgba(139, 0, 0, 0.5);
+        }
+
+        body.gothic .slot-cell {
+            background: linear-gradient(180deg, #1a0606, #0d0303);
+            border: 2px solid #8b0000;
+            color: #ffcc00;
+            box-shadow:
+                inset 0 0 15px rgba(139, 0, 0, 0.3),
+                0 0 10px rgba(139, 0, 0, 0.4);
+        }
+
+        body.gothic .bet-input {
+            background: rgba(139, 0, 0, 0.15);
+            border: 1px solid #8b0000;
+            box-shadow: inset 0 0 20px rgba(139, 0, 0, 0.2);
+        }
+        body.gothic .bet-input input {
+            background: rgba(10, 2, 2, 0.9);
+            border: 2px solid #8b0000;
+            color: #ffcc00;
+            box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.5);
+        }
+        body.gothic .bet-input label {
+            color: #cc6666;
+            text-shadow: 0 0 5px rgba(255, 0, 0, 0.3);
+        }
+
+        body.gothic .game-over-overlay { background: rgba(10, 0, 0, 0.95); }
+        body.gothic .game-over-overlay.win h2 { color: #ffcc00; text-shadow: 0 0 30px #ffd700, 0 0 60px #ff8800; }
+        body.gothic .game-over-overlay.lose h2 { color: #aa0000; text-shadow: 0 0 30px #ff0000, 0 0 60px #880000; }
+        body.gothic .game-over-overlay p { color: #886666; }
+
+        body.gothic .strategy-section { border-top: 3px double #8b0000; }
+        body.gothic .strategy-section h2 {
+            color: #cc0000;
+            text-shadow: 0 0 15px #ff0000, 0 0 30px #880000;
+        }
+        body.gothic .strategy-card {
+            background: linear-gradient(180deg, rgba(20, 5, 5, 0.9), rgba(10, 2, 2, 0.95));
+            border: 2px solid #8b0000;
+            box-shadow: 0 0 20px rgba(139, 0, 0, 0.3);
+        }
+        body.gothic .strategy-card h3 { color: #dd6666; }
+        body.gothic .strategy-card .description { color: #886666; }
+        body.gothic .strategy-card .bet-sequence { color: #cc8844; }
+        body.gothic .test-input-group label { color: #aa6666; }
+        body.gothic .test-input-group input {
+            background: rgba(10, 2, 2, 0.8);
+            border: 1px solid #660000;
+            color: #ffcc00;
+        }
+        body.gothic .test-btn {
+            background: linear-gradient(180deg, #3a0808, #280505, #1a0303);
+            border: 2px solid #8b0000;
+            color: #ffcc00;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+        }
+        body.gothic .test-btn:hover {
+            background: linear-gradient(180deg, #4a0a0a, #380808);
+            box-shadow: 0 0 25px rgba(139, 0, 0, 0.6);
+        }
+        body.gothic .test-results {
+            background: linear-gradient(180deg, rgba(13, 5, 5, 0.95), rgba(20, 8, 8, 0.95));
+            border: 2px solid #660000;
+            box-shadow: inset 0 0 30px rgba(139, 0, 0, 0.1);
+        }
+        body.gothic .test-results h3 { color: #aa0000; }
+        body.gothic .result-card {
+            background: rgba(139, 0, 0, 0.1);
+            border: 1px solid #440000;
+        }
+        body.gothic .result-card h4 { color: #cc6666; }
+        body.gothic .result-stat .label { color: #886666; }
+        body.gothic .result-stat .value { color: #ddaa66; }
+        body.gothic .result-stat .value.positive { color: #66dd66; }
+        body.gothic .result-stat .value.negative { color: #dd6666; }
+        body.gothic .progress-bar { background: #100505; border-color: #440000; }
+        body.gothic .progress-fill { background: linear-gradient(90deg, #660000, #cc0000, #ff4444); }
+        body.gothic .chart-container { background: rgba(10, 2, 2, 0.8); border-color: #440000; }
+        body.gothic .chart-title { color: #aa0000; }
+        body.gothic .comparison-table th { background: #200808; color: #cc6666; border-color: #440000; }
+        body.gothic .comparison-table td { color: #aa8888; border-color: #330000; }
+        body.gothic .test-log { background: rgba(5, 1, 1, 0.9); border-color: #330000; }
+
+        /* ==================== 指环王风格 ==================== */
+        body.lotr {
+            background: linear-gradient(135deg, #1a1a0a 0%, #2a2a1a 50%, #1a1a0a 100%);
+            color: #8b7500;
+        }
+
+        body.lotr::before {
+            background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Ccircle cx='60' cy='60' r='40' fill='none' stroke='%23d4af37' stroke-width='2' opacity='0.15'/%3E%3Ccircle cx='60' cy='60' r='25' fill='none' stroke='%23d4af37' stroke-width='1' opacity='0.1'/%3E%3Ctext x='60' y='65' text-anchor='middle' font-size='12' fill='%23d4af37' opacity='0.08' font-family='serif'%3E⚔%3C/text%3E%3C/svg%3E") repeat;
+        }
+
+        body.lotr .header {
+            border-bottom: 3px double #d4af37;
+        }
+
+        body.lotr .header::before,
+        body.lotr .header::after {
+            content: '⚔';
+            color: #d4af37;
+        }
+
+        body.lotr .header h1 {
+            font-family: 'Cinzel', serif;
+            color: #d4af37;
+            text-shadow: 0 0 10px #ffd700, 0 0 20px #d4af37, 2px 2px 4px #000;
+        }
+
+        body.lotr .header .subtitle {
+            font-family: 'Cinzel', serif;
+            color: #8b7500;
+        }
+
+        body.lotr .money-display {
+            background: linear-gradient(180deg, #2a2a1a, #1a1a0a);
+            border: 2px solid #d4af37;
+            box-shadow: inset 0 0 20px rgba(212, 175, 55, 0.2), 0 0 15px rgba(212, 175, 55, 0.4);
+        }
+
+        body.lotr .money-display span {
+            color: #ffd700;
+            text-shadow: 0 0 10px #ffd700;
+        }
+
+        body.lotr .gothic-decoration {
+            color: #8b7500;
+        }
+
+        body.lotr .terminal {
+            background: linear-gradient(180deg, #1a1a0a 0%, #2a2a1a 100%);
+            border: 3px solid #d4af37;
+            box-shadow: inset 0 0 50px rgba(212, 175, 55, 0.1), 0 0 30px rgba(212, 175, 55, 0.3);
+        }
+
+        body.lotr .terminal::before {
+            content: '⚔ HALLS OF FORTUNE ⚔';
+            background: #1a1a0a;
+            color: #d4af37;
+        }
+
+        body.lotr .output-line.title { color: #ffd700; text-shadow: 0 0 5px #d4af37; }
+        body.lotr .output-line.info { color: #b8a060; }
+        body.lotr .output-line.menu { color: #d4af37; }
+        body.lotr .output-line.win { color: #ffd700; text-shadow: 0 0 10px #ffd700; }
+        body.lotr .output-line.lose { color: #6b5b3b; }
+        body.lotr .output-line.art { color: #a89050; }
+        body.lotr .output-line.prompt { color: #e6c860; }
+
+        body.lotr .game-btn {
+            background: linear-gradient(180deg, #3a3a2a, #2a2a1a);
+            border: 2px solid #d4af37;
+            color: #d4af37;
+        }
+        body.lotr .game-btn:hover {
+            background: linear-gradient(180deg, #4a4a3a, #3a3a2a);
+            box-shadow: 0 0 20px rgba(212, 175, 55, 0.6);
+            color: #ffd700;
+        }
+
+        body.lotr .dice-btn {
+            background: linear-gradient(180deg, #2a2a1a, #1a1a0a);
+            border: 2px solid #8b7500;
+            color: #b8a060;
+        }
+        body.lotr .dice-btn:hover {
+            background: linear-gradient(180deg, #3a3a2a, #2a2a1a);
+            border-color: #d4af37;
+            color: #d4af37;
+        }
+
+        body.lotr .slot-cell {
+            background: linear-gradient(180deg, #2a2a1a, #1a1a0a);
+            border: 2px solid #d4af37;
+            color: #ffd700;
+        }
+
+        body.lotr .bet-input {
+            background: rgba(212, 175, 55, 0.1);
+            border: 1px solid #d4af37;
+        }
+        body.lotr .bet-input input {
+            background: #1a1a0a;
+            border: 2px solid #d4af37;
+            color: #ffd700;
+        }
+
+        body.lotr .game-over-overlay.win h2 { color: #ffd700; text-shadow: 0 0 30px #ffd700; }
+        body.lotr .game-over-overlay.lose h2 { color: #8b4513; text-shadow: 0 0 30px #a0522d; }
+
+        body.lotr .strategy-section { border-top: 3px double #d4af37; }
+        body.lotr .strategy-section h2 { color: #d4af37; text-shadow: 0 0 10px #ffd700; }
+        body.lotr .strategy-card {
+            background: linear-gradient(180deg, #2a2a1a, #1a1a0a);
+            border: 2px solid #d4af37;
+        }
+        body.lotr .strategy-card h3 { color: #d4af37; }
+        body.lotr .test-btn {
+            background: linear-gradient(180deg, #3a3a2a, #2a2a1a);
+            border: 2px solid #d4af37;
+            color: #ffd700;
+        }
+        body.lotr .test-results { background: linear-gradient(180deg, #1a1a0a, #2a2a1a); border: 2px solid #8b7500; }
+        body.lotr .result-card { background: rgba(212, 175, 55, 0.1); border: 1px solid #5a4a20; }
+        body.lotr .progress-fill { background: linear-gradient(90deg, #8b7500, #ffd700); }
+
+        /* ==================== 天空之城风格 ==================== */
+        body.laputa {
+            background: linear-gradient(180deg, #0a1a2a 0%, #1a3a5a 50%, #0a2a4a 100%);
+            color: #4aa8c7;
+        }
+
+        body.laputa::before {
+            background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Cpath d='M50 20 L55 35 L70 35 L58 45 L63 60 L50 50 L37 60 L42 45 L30 35 L45 35 Z' fill='%234aa8c7' opacity='0.1'/%3E%3Ccircle cx='20' cy='80' r='2' fill='%237ec8e3' opacity='0.3'/%3E%3Ccircle cx='80' cy='20' r='1.5' fill='%237ec8e3' opacity='0.25'/%3E%3C/svg%3E") repeat;
+        }
+
+        body.laputa .header {
+            border-bottom: 3px double #4aa8c7;
+        }
+
+        body.laputa .header::before,
+        body.laputa .header::after {
+            content: '✧';
+            color: #7ec8e3;
+        }
+
+        body.laputa .header h1 {
+            font-family: 'Cinzel', serif;
+            color: #7ec8e3;
+            text-shadow: 0 0 15px #4aa8c7, 0 0 30px #7ec8e3, 2px 2px 4px #000;
+        }
+
+        body.laputa .header .subtitle {
+            font-family: 'Cinzel', serif;
+            color: #5a8a9a;
+        }
+
+        body.laputa .money-display {
+            background: linear-gradient(180deg, #1a3a5a, #0a2a4a);
+            border: 2px solid #4aa8c7;
+            box-shadow: inset 0 0 20px rgba(74, 168, 199, 0.2), 0 0 15px rgba(126, 200, 227, 0.4);
+        }
+
+        body.laputa .money-display span {
+            color: #a8e6ff;
+            text-shadow: 0 0 10px #7ec8e3;
+        }
+
+        body.laputa .gothic-decoration {
+            color: #3a6a7a;
+        }
+
+        body.laputa .terminal {
+            background: linear-gradient(180deg, #0a2a4a 0%, #1a3a5a 100%);
+            border: 3px solid #4aa8c7;
+            box-shadow: inset 0 0 50px rgba(74, 168, 199, 0.15), 0 0 30px rgba(126, 200, 227, 0.3);
+        }
+
+        body.laputa .terminal::before {
+            content: '✧ SKY CITADEL ✧';
+            background: #0a2a4a;
+            color: #7ec8e3;
+        }
+
+        body.laputa .output-line.title { color: #a8e6ff; text-shadow: 0 0 5px #7ec8e3; }
+        body.laputa .output-line.info { color: #8ab8c8; }
+        body.laputa .output-line.menu { color: #7ec8e3; }
+        body.laputa .output-line.win { color: #a8e6ff; text-shadow: 0 0 10px #7ec8e3; }
+        body.laputa .output-line.lose { color: #4a6a7a; }
+        body.laputa .output-line.art { color: #5a9aaa; }
+        body.laputa .output-line.prompt { color: #8ad8f8; }
+
+        body.laputa .game-btn {
+            background: linear-gradient(180deg, #2a4a6a, #1a3a5a);
+            border: 2px solid #4aa8c7;
+            color: #7ec8e3;
+        }
+        body.laputa .game-btn:hover {
+            background: linear-gradient(180deg, #3a5a7a, #2a4a6a);
+            box-shadow: 0 0 20px rgba(126, 200, 227, 0.6);
+            color: #a8e6ff;
+        }
+
+        body.laputa .dice-btn {
+            background: linear-gradient(180deg, #1a3a5a, #0a2a4a);
+            border: 2px solid #3a7a8a;
+            color: #6ab8c8;
+        }
+        body.laputa .dice-btn:hover {
+            background: linear-gradient(180deg, #2a4a6a, #1a3a5a);
+            border-color: #4aa8c7;
+            color: #7ec8e3;
+        }
+
+        body.laputa .slot-cell {
+            background: linear-gradient(180deg, #1a3a5a, #0a2a4a);
+            border: 2px solid #4aa8c7;
+            color: #a8e6ff;
+        }
+
+        body.laputa .bet-input {
+            background: rgba(74, 168, 199, 0.1);
+            border: 1px solid #4aa8c7;
+        }
+        body.laputa .bet-input input {
+            background: #0a2a4a;
+            border: 2px solid #4aa8c7;
+            color: #a8e6ff;
+        }
+
+        body.laputa .game-over-overlay.win h2 { color: #a8e6ff; text-shadow: 0 0 30px #7ec8e3; }
+        body.laputa .game-over-overlay.lose h2 { color: #4a6a8a; text-shadow: 0 0 30px #3a5a7a; }
+
+        body.laputa .strategy-section { border-top: 3px double #4aa8c7; }
+        body.laputa .strategy-section h2 { color: #7ec8e3; text-shadow: 0 0 10px #4aa8c7; }
+        body.laputa .strategy-card {
+            background: linear-gradient(180deg, #1a3a5a, #0a2a4a);
+            border: 2px solid #4aa8c7;
+        }
+        body.laputa .strategy-card h3 { color: #7ec8e3; }
+        body.laputa .test-btn {
+            background: linear-gradient(180deg, #2a4a6a, #1a3a5a);
+            border: 2px solid #4aa8c7;
+            color: #a8e6ff;
+        }
+        body.laputa .test-results { background: linear-gradient(180deg, #0a2a4a, #1a3a5a); border: 2px solid #3a7a8a; }
+        body.laputa .result-card { background: rgba(74, 168, 199, 0.1); border: 1px solid #2a5a6a; }
+        body.laputa .progress-fill { background: linear-gradient(90deg, #3a7a8a, #7ec8e3); }
+
+        /* ==================== 海贼王风格 ==================== */
+        body.onepiece {
+            background: linear-gradient(135deg, #1a0a00 0%, #3a2010 50%, #2a1005 100%);
+            color: #c9a227;
+        }
+
+        body.onepiece::before {
+            background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Cpath d='M40 10 L45 25 L60 25 L48 35 L53 50 L40 40 L27 50 L32 35 L20 25 L35 25 Z' fill='%23c9a227' opacity='0.08'/%3E%3Cpath d='M20 60 Q40 55 60 60 Q40 70 20 60' fill='none' stroke='%23c9a227' stroke-width='1' opacity='0.1'/%3E%3C/svg%3E") repeat;
+        }
+
+        body.onepiece .header {
+            border-bottom: 3px double #c9a227;
+        }
+
+        body.onepiece .header::before,
+        body.onepiece .header::after {
+            content: '☠';
+            color: #f4d03f;
+        }
+
+        body.onepiece .header h1 {
+            font-family: 'Pirata One', cursive;
+            color: #f4d03f;
+            text-shadow: 0 0 10px #c9a227, 0 0 20px #f4d03f, 3px 3px 6px #000;
+            font-size: 2.8em;
+        }
+
+        body.onepiece .header .subtitle {
+            font-family: 'Cinzel', serif;
+            color: #a08020;
+        }
+
+        body.onepiece .money-display {
+            background: linear-gradient(180deg, #3a2010, #2a1005);
+            border: 2px solid #c9a227;
+            box-shadow: inset 0 0 20px rgba(201, 162, 39, 0.2), 0 0 15px rgba(244, 208, 63, 0.4);
+        }
+
+        body.onepiece .money-display span {
+            color: #f4d03f;
+            text-shadow: 0 0 10px #c9a227;
+        }
+
+        body.onepiece .gothic-decoration {
+            color: #7a5a20;
+        }
+
+        body.onepiece .terminal {
+            background: linear-gradient(180deg, #2a1005 0%, #3a2010 100%);
+            border: 3px solid #c9a227;
+            box-shadow: inset 0 0 50px rgba(201, 162, 39, 0.1), 0 0 30px rgba(244, 208, 63, 0.3);
+        }
+
+        body.onepiece .terminal::before {
+            content: '☠ TREASURE DECK ☠';
+            background: #2a1005;
+            color: #f4d03f;
+        }
+
+        body.onepiece .output-line.title { color: #f4d03f; text-shadow: 0 0 5px #c9a227; }
+        body.onepiece .output-line.info { color: #c9a060; }
+        body.onepiece .output-line.menu { color: #e6c040; }
+        body.onepiece .output-line.win { color: #f4d03f; text-shadow: 0 0 10px #c9a227; }
+        body.onepiece .output-line.lose { color: #6a5030; }
+        body.onepiece .output-line.art { color: #b09040; }
+        body.onepiece .output-line.prompt { color: #e6c860; }
+
+        body.onepiece .game-btn {
+            background: linear-gradient(180deg, #4a3020, #3a2010);
+            border: 2px solid #c9a227;
+            color: #e6c040;
+        }
+        body.onepiece .game-btn:hover {
+            background: linear-gradient(180deg, #5a4030, #4a3020);
+            box-shadow: 0 0 20px rgba(244, 208, 63, 0.6);
+            color: #f4d03f;
+        }
+
+        body.onepiece .dice-btn {
+            background: linear-gradient(180deg, #3a2010, #2a1005);
+            border: 2px solid #8a6a20;
+            color: #c9a040;
+        }
+        body.onepiece .dice-btn:hover {
+            background: linear-gradient(180deg, #4a3020, #3a2010);
+            border-color: #c9a227;
+            color: #e6c040;
+        }
+
+        body.onepiece .slot-cell {
+            background: linear-gradient(180deg, #3a2010, #2a1005);
+            border: 2px solid #c9a227;
+            color: #f4d03f;
+        }
+
+        body.onepiece .bet-input {
+            background: rgba(201, 162, 39, 0.1);
+            border: 1px solid #c9a227;
+        }
+        body.onepiece .bet-input input {
+            background: #2a1005;
+            border: 2px solid #c9a227;
+            color: #f4d03f;
+        }
+
+        body.onepiece .game-over-overlay.win h2 { color: #f4d03f; text-shadow: 0 0 30px #c9a227; }
+        body.onepiece .game-over-overlay.lose h2 { color: #8b4513; text-shadow: 0 0 30px #a0522d; }
+
+        body.onepiece .strategy-section { border-top: 3px double #c9a227; }
+        body.onepiece .strategy-section h2 { color: #f4d03f; text-shadow: 0 0 10px #c9a227; }
+        body.onepiece .strategy-card {
+            background: linear-gradient(180deg, #3a2010, #2a1005);
+            border: 2px solid #c9a227;
+        }
+        body.onepiece .strategy-card h3 { color: #e6c040; }
+        body.onepiece .test-btn {
+            background: linear-gradient(180deg, #4a3020, #3a2010);
+            border: 2px solid #c9a227;
+            color: #f4d03f;
+        }
+        body.onepiece .test-results { background: linear-gradient(180deg, #2a1005, #3a2010); border: 2px solid #8a6a20; }
+        body.onepiece .result-card { background: rgba(201, 162, 39, 0.1); border: 1px solid #5a4020; }
+        body.onepiece .progress-fill { background: linear-gradient(90deg, #8a6a20, #f4d03f); }
+
+        /* ==================== 中国风风格 ==================== */
+        /* 中国风格按钮 */
+        .theme-btn.chinese {
+            background: linear-gradient(180deg, #4a1a1a, #2a0a0a);
+            border-color: #c41e3a;
+            color: #ff6b6b;
+        }
+        .theme-btn.chinese:hover, .theme-btn.chinese.active {
+            box-shadow: 0 0 15px rgba(196, 30, 58, 0.8);
+            color: #ffd700;
+        }
+
+        body.chinese {
+            background: linear-gradient(135deg, #1a0505 0%, #2a1010 50%, #1a0808 100%);
+            color: #c41e3a;
+        }
+
+        body.chinese::before {
+            background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='30' fill='none' stroke='%23c41e3a' stroke-width='1' opacity='0.1'/%3E%3Cpath d='M50 20 L50 80 M20 50 L80 50' stroke='%23c41e3a' stroke-width='1' opacity='0.08'/%3E%3Cpath d='M35 35 L65 65 M65 35 L35 65' stroke='%23ffd700' stroke-width='0.5' opacity='0.05'/%3E%3C/svg%3E") repeat;
+        }
+
+        body.chinese .header {
+            border-bottom: 3px double #c41e3a;
+        }
+
+        body.chinese .header::before,
+        body.chinese .header::after {
+            content: '龍';
+            color: #c41e3a;
+            font-family: serif;
+        }
+
+        body.chinese .header h1 {
+            font-family: 'Cinzel', serif;
+            color: #ffd700;
+            text-shadow: 0 0 10px #c41e3a, 0 0 20px #ffd700, 2px 2px 4px #000;
+        }
+
+        body.chinese .header .subtitle {
+            font-family: serif;
+            color: #c41e3a;
+        }
+
+        body.chinese .money-display {
+            background: linear-gradient(180deg, #2a1010, #1a0808);
+            border: 2px solid #c41e3a;
+            box-shadow: inset 0 0 20px rgba(196, 30, 58, 0.2), 0 0 15px rgba(255, 215, 0, 0.3);
+        }
+
+        body.chinese .money-display span {
+            color: #ffd700;
+            text-shadow: 0 0 10px #ffd700;
+        }
+
+        body.chinese .gothic-decoration {
+            color: #8b1a1a;
+        }
+
+        body.chinese .terminal {
+            background: linear-gradient(180deg, #1a0808 0%, #2a1010 100%);
+            border: 3px solid #c41e3a;
+            box-shadow: inset 0 0 50px rgba(196, 30, 58, 0.15), 0 0 30px rgba(255, 215, 0, 0.2);
+        }
+
+        body.chinese .terminal::before {
+            content: '龍 聚宝盆 龍';
+            background: #1a0808;
+            color: #ffd700;
+            font-family: serif;
+        }
+
+        body.chinese .output-line.title { color: #ffd700; text-shadow: 0 0 5px #c41e3a; }
+        body.chinese .output-line.info { color: #d4a574; }
+        body.chinese .output-line.menu { color: #ff6b6b; }
+        body.chinese .output-line.win { color: #ffd700; text-shadow: 0 0 10px #ffd700; }
+        body.chinese .output-line.lose { color: #6a4040; }
+        body.chinese .output-line.art { color: #c47070; }
+        body.chinese .output-line.prompt { color: #ff8080; }
+
+        body.chinese .game-btn {
+            background: linear-gradient(180deg, #3a1515, #2a0a0a);
+            border: 2px solid #c41e3a;
+            color: #ff6b6b;
+        }
+        body.chinese .game-btn:hover {
+            background: linear-gradient(180deg, #4a2020, #3a1515);
+            box-shadow: 0 0 20px rgba(196, 30, 58, 0.6);
+            color: #ffd700;
+        }
+
+        body.chinese .dice-btn {
+            background: linear-gradient(180deg, #2a1010, #1a0808);
+            border: 2px solid #8b2020;
+            color: #d47070;
+        }
+        body.chinese .dice-btn:hover {
+            background: linear-gradient(180deg, #3a1515, #2a1010);
+            border-color: #c41e3a;
+            color: #ff6b6b;
+        }
+
+        body.chinese .slot-cell {
+            background: linear-gradient(180deg, #2a1010, #1a0808);
+            border: 2px solid #c41e3a;
+            color: #ffd700;
+        }
+
+        body.chinese .bet-input {
+            background: rgba(196, 30, 58, 0.1);
+            border: 1px solid #c41e3a;
+        }
+        body.chinese .bet-input input {
+            background: #1a0808;
+            border: 2px solid #c41e3a;
+            color: #ffd700;
+        }
+
+        body.chinese .game-over-overlay.win h2 { color: #ffd700; text-shadow: 0 0 30px #ffd700; }
+        body.chinese .game-over-overlay.lose h2 { color: #c41e3a; text-shadow: 0 0 30px #8b0000; }
+
+        body.chinese .strategy-section { border-top: 3px double #c41e3a; }
+        body.chinese .strategy-section h2 { color: #ffd700; text-shadow: 0 0 10px #c41e3a; }
+        body.chinese .strategy-card {
+            background: linear-gradient(180deg, #2a1010, #1a0808);
+            border: 2px solid #c41e3a;
+        }
+        body.chinese .strategy-card h3 { color: #ff6b6b; }
+        body.chinese .test-btn {
+            background: linear-gradient(180deg, #3a1515, #2a0a0a);
+            border: 2px solid #c41e3a;
+            color: #ffd700;
+        }
+        body.chinese .test-results { background: linear-gradient(180deg, #1a0808, #2a1010); border: 2px solid #8b2020; }
+        body.chinese .result-card { background: rgba(196, 30, 58, 0.1); border: 1px solid #5a2020; }
+        body.chinese .progress-fill { background: linear-gradient(90deg, #c41e3a, #ffd700); }
+
+        /* ==================== 通用组件样式 ==================== */
+
+        .money-display span {
+            font-family: 'Cinzel', serif;
+            font-size: 1.5em;
+            color: #ffd700;
+            text-shadow: 0 0 10px #ffd700;
+        }
+
+        /* 终端样式 */
+        .terminal {
+            background: linear-gradient(180deg, #0d0505 0%, #1a0808 100%);
+            border: 3px solid #8b0000;
+            border-radius: 15px;
+            padding: 20px;
+            min-height: 400px;
+            max-height: 500px;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            line-height: 1.6;
+            box-shadow:
+                inset 0 0 50px rgba(139, 0, 0, 0.2),
+                0 0 30px rgba(139, 0, 0, 0.4);
+            position: relative;
+        }
+
+        .terminal::before {
+            content: '† TERMINAL INFERNALIS †';
+            position: absolute;
+            top: -12px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #0d0505;
+            padding: 0 15px;
+            font-family: 'Cinzel', serif;
+            color: #8b0000;
+            font-size: 12px;
+        }
+
+        .terminal::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        .terminal::-webkit-scrollbar-track {
+            background: #1a0a0a;
+            border-radius: 5px;
+        }
+
+        .terminal::-webkit-scrollbar-thumb {
+            background: #8b0000;
+            border-radius: 5px;
+        }
+
+        .output-line {
+            margin: 5px 0;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateX(-10px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .output-line.title {
+            color: #ff4444;
+            font-weight: bold;
+            text-shadow: 0 0 5px #ff0000;
+        }
+
+        .output-line.info {
+            color: #aaa;
+        }
+
+        .output-line.menu {
+            color: #cc6666;
+        }
+
+        .output-line.win {
+            color: #ffd700;
+            text-shadow: 0 0 10px #ffd700;
+            font-weight: bold;
+        }
+
+        .output-line.lose {
+            color: #666;
+        }
+
+        .output-line.art {
+            color: #8b4444;
+            white-space: pre;
+            font-family: 'Courier New', monospace;
+        }
+
+        .output-line.prompt {
+            color: #ff6666;
+        }
+
+        /* 输入区域 */
+        .input-area {
+            display: flex;
+            align-items: center;
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px solid #330000;
+        }
+
+        .input-area .prompt-symbol {
+            color: #8b0000;
+            margin-right: 10px;
+            font-weight: bold;
+        }
+
+        .input-area input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: #ff6666;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            outline: none;
+            caret-color: #8b0000;
+        }
+
+        .input-area input::placeholder {
+            color: #553333;
+        }
+
+        /* 按钮样式 */
+        .game-buttons {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+
+        .game-btn {
+            background: linear-gradient(180deg, #2a0a0a, #1a0505);
+            border: 2px solid #8b0000;
+            border-radius: 10px;
+            padding: 15px 30px;
+            color: #cc6666;
+            font-family: 'Cinzel', serif;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .game-btn:hover {
+            background: linear-gradient(180deg, #3a1010, #2a0808);
+            box-shadow: 0 0 20px rgba(139, 0, 0, 0.6);
+            color: #ff6666;
+            transform: translateY(-2px);
+        }
+
+        .game-btn:active {
+            transform: translateY(0);
+        }
+
+        .game-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(139, 0, 0, 0.3), transparent);
+            transition: left 0.5s;
+        }
+
+        .game-btn:hover::before {
+            left: 100%;
+        }
+
+        .game-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* 投注输入 */
+        .bet-input {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+            margin: 20px 0;
+            padding: 20px;
+            background: rgba(139, 0, 0, 0.1);
+            border: 1px solid #8b0000;
+            border-radius: 10px;
+        }
+
+        .bet-input.active {
+            display: flex;
+        }
+
+        .bet-input label {
+            font-family: 'Cinzel', serif;
+            color: #cc6666;
+        }
+
+        .bet-input input {
+            background: #0d0505;
+            border: 2px solid #8b0000;
+            border-radius: 5px;
+            padding: 10px 20px;
+            color: #ffd700;
+            font-family: 'Courier New', monospace;
+            font-size: 18px;
+            text-align: center;
+            width: 200px;
+        }
+
+        .bet-input input:focus {
+            outline: none;
+            box-shadow: 0 0 10px rgba(139, 0, 0, 0.5);
+        }
+
+        /* 骰子选项 */
+        .dice-options {
+            display: none;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            margin: 15px 0;
+        }
+
+        .dice-options.active {
+            display: flex;
+        }
+
+        .dice-btn {
+            background: linear-gradient(180deg, #1a0808, #0d0404);
+            border: 2px solid #660000;
+            border-radius: 8px;
+            padding: 10px 20px;
+            color: #aa6666;
+            font-family: 'Cinzel', serif;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .dice-btn:hover {
+            background: linear-gradient(180deg, #2a0a0a, #1a0606);
+            border-color: #8b0000;
+            color: #cc6666;
+        }
+
+        /* 游戏结束覆盖层 */
+        .game-over-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            z-index: 1000;
+        }
+
+        .game-over-overlay.active {
+            display: flex;
+        }
+
+        .game-over-overlay h2 {
+            font-family: 'UnifrakturMaguntia', cursive;
+            font-size: 4em;
+            margin-bottom: 20px;
+            animation: pulse 2s infinite;
+        }
+
+        .game-over-overlay.win h2 {
+            color: #ffd700;
+            text-shadow: 0 0 30px #ffd700;
+        }
+
+        .game-over-overlay.lose h2 {
+            color: #8b0000;
+            text-shadow: 0 0 30px #ff0000;
+        }
+
+        .game-over-overlay p {
+            font-family: 'Cinzel', serif;
+            font-size: 1.5em;
+            color: #888;
+            margin-bottom: 30px;
+        }
+
+        .restart-btn {
+            background: linear-gradient(180deg, #8b0000, #550000);
+            border: 2px solid #aa0000;
+            border-radius: 10px;
+            padding: 15px 40px;
+            color: #ffd700;
+            font-family: 'Cinzel', serif;
+            font-size: 18px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .restart-btn:hover {
+            background: linear-gradient(180deg, #aa0000, #660000);
+            box-shadow: 0 0 30px rgba(139, 0, 0, 0.8);
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        /* 老虎机动画 */
+        .slot-machine {
+            display: none;
+            justify-content: center;
+            margin: 20px 0;
+        }
+
+        .slot-machine.active {
+            display: flex;
+        }
+
+        .slot-row {
+            display: flex;
+            justify-content: center;
+            gap: 5px;
+        }
+
+        .slot-cell {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(180deg, #1a0808, #0d0404);
+            border: 2px solid #8b0000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 24px;
+            color: #ffd700;
+            font-weight: bold;
+            margin: 2px;
+        }
+
+        .slot-cell.spinning {
+            animation: spin 0.1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { content: '0'; }
+            100% { content: '9'; }
+        }
+
+        /* 骰子显示 */
+        .dice-display {
+            display: none;
+            justify-content: center;
+            margin: 20px 0;
+        }
+
+        .dice-display.active {
+            display: flex;
+        }
+
+        .dice {
+            background: linear-gradient(180deg, #f5f5f5, #d0d0d0);
+            border: 3px solid #8b0000;
+            border-radius: 10px;
+            width: 100px;
+            height: 100px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-content: center;
+            gap: 8px;
+            padding: 10px;
+            box-shadow: 0 0 20px rgba(139, 0, 0, 0.5);
+        }
+
+        .dice .dot {
+            width: 15px;
+            height: 15px;
+            background: #8b0000;
+            border-radius: 50%;
+            box-shadow: inset 0 0 5px #550000;
+        }
+
+        /* 哥特装饰 */
+        .gothic-decoration {
+            text-align: center;
+            color: #440000;
+            font-size: 20px;
+            margin: 10px 0;
+            letter-spacing: 10px;
+        }
+
+        /* 策略测试区域 */
+        .strategy-section {
+            margin-top: 30px;
+            padding-top: 30px;
+            border-top: 3px double #8b0000;
+        }
+
+        .strategy-section h2 {
+            font-family: 'UnifrakturMaguntia', cursive;
+            font-size: 2em;
+            color: #8b0000;
+            text-align: center;
+            margin-bottom: 20px;
+            text-shadow: 0 0 10px #ff0000;
+        }
+
+        .strategy-controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        .strategy-card {
+            background: linear-gradient(180deg, #1a0a0a, #0d0505);
+            border: 2px solid #8b0000;
+            border-radius: 10px;
+            padding: 20px;
+            width: 380px;
+            box-shadow: inset 0 0 20px rgba(139, 0, 0, 0.2);
+        }
+
+        .strategy-card h3 {
+            font-family: 'Cinzel', serif;
+            color: #cc6666;
+            margin-bottom: 15px;
+            text-align: center;
+            font-size: 1.1em;
+        }
+
+        .strategy-card .description {
+            color: #888;
+            font-size: 12px;
+            margin-bottom: 15px;
+            text-align: center;
+            line-height: 1.5;
+        }
+
+        .strategy-card .bet-sequence {
+            color: #ffd700;
+            font-size: 11px;
+            text-align: center;
+            margin-bottom: 10px;
+            word-break: break-all;
+        }
+
+        .test-input-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .test-input-group label {
+            color: #aa6666;
+            font-size: 14px;
+            min-width: 80px;
+        }
+
+        .test-input-group input {
+            flex: 1;
+            background: #0d0505;
+            border: 1px solid #660000;
+            border-radius: 5px;
+            padding: 8px 12px;
+            color: #ffd700;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+        }
+
+        .test-input-group input:focus {
+            outline: none;
+            border-color: #8b0000;
+            box-shadow: 0 0 5px rgba(139, 0, 0, 0.5);
+        }
+
+        .test-btn {
+            width: 100%;
+            background: linear-gradient(180deg, #3a0a0a, #2a0505);
+            border: 2px solid #8b0000;
+            border-radius: 8px;
+            padding: 12px;
+            color: #ffd700;
+            font-family: 'Cinzel', serif;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .test-btn:hover {
+            background: linear-gradient(180deg, #4a1010, #3a0808);
+            box-shadow: 0 0 15px rgba(139, 0, 0, 0.6);
+        }
+
+        .test-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* 测试结果区域 */
+        .test-results {
+            background: linear-gradient(180deg, #0d0505, #1a0808);
+            border: 2px solid #660000;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .test-results h3 {
+            font-family: 'Cinzel', serif;
+            color: #8b0000;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .result-card {
+            background: rgba(139, 0, 0, 0.1);
+            border: 1px solid #440000;
+            border-radius: 8px;
+            padding: 15px;
+        }
+
+        .result-card h4 {
+            font-family: 'Cinzel', serif;
+            color: #cc6666;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+
+        .result-stat {
+            display: flex;
+            justify-content: space-between;
+            padding: 5px 0;
+            border-bottom: 1px solid #330000;
+            font-size: 13px;
+        }
+
+        .result-stat:last-child {
+            border-bottom: none;
+        }
+
+        .result-stat .label {
+            color: #888;
+        }
+
+        .result-stat .value {
+            color: #ffd700;
+            font-weight: bold;
+        }
+
+        .result-stat .value.positive {
+            color: #44ff44;
+        }
+
+        .result-stat .value.negative {
+            color: #ff4444;
+        }
+
+        /* 进度条 */
+        .progress-container {
+            margin: 15px 0;
+        }
+
+        .progress-bar {
+            height: 20px;
+            background: #1a0808;
+            border: 1px solid #660000;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #8b0000, #ff4444);
+            transition: width 0.1s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            color: #fff;
+            text-shadow: 0 0 3px #000;
+        }
+
+        .progress-text {
+            text-align: center;
+            color: #888;
+            font-size: 12px;
+            margin-top: 5px;
+        }
+
+        /* 图表区域 */
+        .chart-container {
+            margin-top: 20px;
+            background: #0d0505;
+            border: 1px solid #660000;
+            border-radius: 8px;
+            padding: 15px;
+        }
+
+        .chart-title {
+            font-family: 'Cinzel', serif;
+            color: #8b0000;
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+
+        .chart {
+            height: 200px;
+            position: relative;
+            border-left: 1px solid #440000;
+            border-bottom: 1px solid #440000;
+            margin: 10px;
+        }
+
+        .chart-line {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        .chart canvas {
+            width: 100%;
+            height: 100%;
+        }
+
+        /* 比较表格 */
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+            font-size: 13px;
+        }
+
+        .comparison-table th,
+        .comparison-table td {
+            padding: 10px;
+            text-align: center;
+            border: 1px solid #440000;
+        }
+
+        .comparison-table th {
+            background: #2a0a0a;
+            color: #cc6666;
+            font-family: 'Cinzel', serif;
+        }
+
+        .comparison-table td {
+            color: #aaa;
+        }
+
+        .comparison-table tr:hover td {
+            background: rgba(139, 0, 0, 0.1);
+        }
+
+        /* 实时日志 */
+        .test-log {
+            max-height: 150px;
+            overflow-y: auto;
+            background: #050202;
+            border: 1px solid #330000;
+            border-radius: 5px;
+            padding: 10px;
+            margin-top: 10px;
+            font-size: 11px;
+            font-family: 'Courier New', monospace;
+        }
+
+        .test-log .log-line {
+            margin: 2px 0;
+            color: #666;
+        }
+
+        .test-log .log-line.win {
+            color: #44ff44;
+        }
+
+        .test-log .log-line.lose {
+            color: #ff4444;
+        }
+
+        .test-log .log-line.bankrupt {
+            color: #ff0000;
+            font-weight: bold;
+        }
+
+        .test-log .log-line.rich {
+            color: #ffd700;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body class="laputa">
+    <!-- 主题切换器 -->
+    <div class="theme-switcher">
+        <button class="theme-btn gothic" onclick="switchTheme('gothic')" title="哥特风格">⛧ 哥特</button>
+        <button class="theme-btn lotr" onclick="switchTheme('lotr')" title="指环王风格">⚔ 指环王</button>
+        <button class="theme-btn laputa active" onclick="switchTheme('laputa')" title="天空之城风格">✧ 天空之城</button>
+        <button class="theme-btn onepiece" onclick="switchTheme('onepiece')" title="海贼王风格">☠ 海贼王</button>
+        <button class="theme-btn chinese" onclick="switchTheme('chinese')" title="中国风">龍 中国风</button>
+    </div>
+
+    <div class="container">
+        <header class="header">
+            <h1 id="mainTitle">Laputa Casino</h1>
+            <p class="subtitle" id="mainSubtitle">「飛行石よ、力を貸して」</p>
+        </header>
+
+        <div class="money-display">
+            <span id="moneyIcon">✧</span> 金币: <span id="money">1000</span> $ <span id="moneyIcon2">✧</span>
+        </div>
+
+        <div class="gothic-decoration" id="decoration">✧ ☁ ✧ ☁ ✧</div>
+
+        <div class="terminal" id="terminal">
+            <!-- 输出内容 -->
+        </div>
+
+        <div class="game-buttons" id="mainMenu">
+            <button class="game-btn" onclick="selectGame(1)">🎰 Casino 老虎机</button>
+            <button class="game-btn" onclick="selectGame(2)">🎲 Dice 骰子</button>
+        </div>
+
+        <div class="bet-input" id="betInput">
+            <label>输入赌注金额:</label>
+            <input type="number" id="betAmount" min="1" placeholder="Enter Money">
+            <button class="game-btn" onclick="placeBet()">确认下注</button>
+        </div>
+
+        <div class="dice-options" id="diceGameType">
+            <button class="dice-btn" onclick="selectDiceGame(1)">🔮 大小猜测</button>
+            <button class="dice-btn" onclick="selectDiceGame(2)">🎯 猜数字</button>
+        </div>
+
+        <div class="dice-options" id="bigSmallOptions">
+            <button class="dice-btn" onclick="guessBigSmall('big')">⬆️ 大 (4,5,6)</button>
+            <button class="dice-btn" onclick="guessBigSmall('small')">⬇️ 小 (1,2,3)</button>
+        </div>
+
+        <div class="dice-options" id="guessNumberOptions">
+            <button class="dice-btn" onclick="guessNumber(1)">① 1</button>
+            <button class="dice-btn" onclick="guessNumber(2)">② 2</button>
+            <button class="dice-btn" onclick="guessNumber(3)">③ 3</button>
+            <button class="dice-btn" onclick="guessNumber(4)">④ 4</button>
+            <button class="dice-btn" onclick="guessNumber(5)">⑤ 5</button>
+            <button class="dice-btn" onclick="guessNumber(6)">⑥ 6</button>
+        </div>
+
+        <div class="slot-machine" id="slotMachine">
+            <div>
+                <div class="slot-row">
+                    <div class="slot-cell" id="slot1">?</div>
+                    <div class="slot-cell" id="slot2">?</div>
+                    <div class="slot-cell" id="slot3">?</div>
+                </div>
+                <div class="slot-row">
+                    <div class="slot-cell" id="slot4">?</div>
+                    <div class="slot-cell" id="slot5">?</div>
+                    <div class="slot-cell" id="slot6">?</div>
+                </div>
+                <div class="slot-row">
+                    <div class="slot-cell" id="slot7">?</div>
+                    <div class="slot-cell" id="slot8">?</div>
+                    <div class="slot-cell" id="slot9">?</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="dice-display" id="diceDisplay">
+            <div class="dice" id="diceVisual"></div>
+        </div>
+
+        <!-- 策略测试区域 -->
+        <section class="strategy-section">
+            <h2>⚗ Strategy Laboratory ⚗</h2>
+            <p class="gothic-decoration">「命运的实验」</p>
+
+            <div class="strategy-controls">
+                <!-- 策略1：马丁格尔(倍投) -->
+                <div class="strategy-card">
+                    <h3>🎲 策略一：马丁格尔 (Martingale)</h3>
+                    <p class="description">
+                        赌注序列循环：输了加倍，赢了回到起点<br>
+                        经典的"追损"策略
+                    </p>
+                    <p class="bet-sequence">
+                        1 → 2 → 4 → 8 → 16 → 32 → 64 → 128 → 256 → 512 → 1024 → 循环...
+                    </p>
+                    <div class="test-input-group">
+                        <label>测试次数:</label>
+                        <input type="number" id="test1Rounds" value="1000" min="1" max="100000">
+                    </div>
+                    <div class="test-input-group">
+                        <label>初始资金:</label>
+                        <input type="number" id="test1Money" value="1000" min="100">
+                    </div>
+                    <button class="test-btn" id="test1Btn" onclick="runStrategy1()">
+                        ⚔ 开始测试 马丁格尔策略
+                    </button>
+                    <div class="progress-container" id="progress1Container" style="display:none;">
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="progress1Fill" style="width: 0%">0%</div>
+                        </div>
+                        <p class="progress-text" id="progress1Text">准备中...</p>
+                    </div>
+                </div>
+
+                <!-- 策略2：固定赌注 -->
+                <div class="strategy-card">
+                    <h3>🎯 策略二：固定赌注 (Flat Betting)</h3>
+                    <p class="description">
+                        每次固定下注 50 金币<br>
+                        稳健保守的策略
+                    </p>
+                    <p class="bet-sequence">
+                        50 → 50 → 50 → 50 → 50 → ...
+                    </p>
+                    <div class="test-input-group">
+                        <label>测试次数:</label>
+                        <input type="number" id="test2Rounds" value="1000" min="1" max="100000">
+                    </div>
+                    <div class="test-input-group">
+                        <label>初始资金:</label>
+                        <input type="number" id="test2Money" value="1000" min="100">
+                    </div>
+                    <button class="test-btn" id="test2Btn" onclick="runStrategy2()">
+                        ⚔ 开始测试 固定赌注策略
+                    </button>
+                    <div class="progress-container" id="progress2Container" style="display:none;">
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="progress2Fill" style="width: 0%">0%</div>
+                        </div>
+                        <p class="progress-text" id="progress2Text">准备中...</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 对比测试 -->
+            <div class="strategy-card" style="width: 100%; max-width: 780px; margin: 0 auto;">
+                <h3>⚖ 策略对比测试</h3>
+                <p class="description">同时运行两种策略进行对比分析</p>
+                <div class="test-input-group">
+                    <label>测试次数:</label>
+                    <input type="number" id="testCompareRounds" value="1000" min="1" max="100000">
+                </div>
+                <div class="test-input-group">
+                    <label>初始资金:</label>
+                    <input type="number" id="testCompareMoney" value="1000" min="100">
+                </div>
+                <button class="test-btn" id="testCompareBtn" onclick="runCompareTest()">
+                    ⚔ 对比测试两种策略
+                </button>
+            </div>
+
+            <!-- 测试结果显示区域 -->
+            <div class="test-results" id="testResults" style="display: none;">
+                <h3>📊 测试结果分析</h3>
+
+                <div class="results-grid" id="resultsGrid">
+                    <!-- 结果卡片将由JS动态生成 -->
+                </div>
+
+                <!-- 图表区域 -->
+                <div class="chart-container">
+                    <p class="chart-title">💰 资金变化曲线</p>
+                    <div class="chart">
+                        <canvas id="moneyChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- 对比表格 -->
+                <table class="comparison-table" id="comparisonTable" style="display: none;">
+                    <thead>
+                        <tr>
+                            <th>指标</th>
+                            <th>马丁格尔策略</th>
+                            <th>固定赌注策略</th>
+                            <th>胜出</th>
+                        </tr>
+                    </thead>
+                    <tbody id="comparisonBody">
+                    </tbody>
+                </table>
+
+                <!-- 测试日志 -->
+                <div class="test-log" id="testLog">
+                    <div class="log-line">等待测试开始...</div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <div class="game-over-overlay" id="gameOverOverlay">
+        <h2 id="gameOverTitle">Game Over</h2>
+        <p id="gameOverMessage"></p>
+        <button class="restart-btn" onclick="restartGame()">🔄 再来一局</button>
+    </div>
+
+    <script>
+        // 游戏状态
+        let money = 1000;
+        let currentGame = 0;
+        let currentBet = 0;
+        let diceGameType = 0;
+        let diceValue = 0;
+        const WIN_TARGET = 500000;
+
+        // DOM元素
+        const terminal = document.getElementById('terminal');
+        const moneyDisplay = document.getElementById('money');
+        const mainMenu = document.getElementById('mainMenu');
+        const betInput = document.getElementById('betInput');
+        const diceGameTypeDiv = document.getElementById('diceGameType');
+        const bigSmallOptions = document.getElementById('bigSmallOptions');
+        const guessNumberOptions = document.getElementById('guessNumberOptions');
+        const slotMachine = document.getElementById('slotMachine');
+        const diceDisplay = document.getElementById('diceDisplay');
+        const gameOverOverlay = document.getElementById('gameOverOverlay');
+
+        // 初始化
+        function init() {
+            printLine('═══════════════════════════════════════════', 'art');
+            printLine('          THIS IS A GAMBLING GAME', 'title');
+            printLine('═══════════════════════════════════════════', 'art');
+            printLine('');
+            printLine(`You have ${money} $`, 'info');
+            printLine('');
+            printLine('1: 🎰 Casino - 老虎机', 'menu');
+            printLine('2: 🎲 Dice - 骰子游戏', 'menu');
+            printLine('');
+            printLine('Choose a game...', 'prompt');
+        }
+
+        // 打印到终端
+        function printLine(text, className = '') {
+            const line = document.createElement('div');
+            line.className = `output-line ${className}`;
+            line.textContent = text;
+            terminal.appendChild(line);
+            terminal.scrollTop = terminal.scrollHeight;
+        }
+
+        // 清空终端
+        function clearTerminal() {
+            terminal.innerHTML = '';
+        }
+
+        // 更新金钱显示
+        function updateMoney() {
+            moneyDisplay.textContent = money;
+        }
+
+        // 隐藏所有选项
+        function hideAllOptions() {
+            mainMenu.style.display = 'none';
+            betInput.classList.remove('active');
+            diceGameTypeDiv.classList.remove('active');
+            bigSmallOptions.classList.remove('active');
+            guessNumberOptions.classList.remove('active');
+            slotMachine.classList.remove('active');
+            diceDisplay.classList.remove('active');
+        }
+
+        // 显示主菜单
+        function showMainMenu() {
+            hideAllOptions();
+            mainMenu.style.display = 'flex';
+        }
+
+        // 选择游戏
+        function selectGame(game) {
+            currentGame = game;
+            hideAllOptions();
+
+            if (game === 1) {
+                printLine('');
+                printLine('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━', 'art');
+                printLine('        🎰 CASINO 老虎机', 'title');
+                printLine('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━', 'art');
+                printLine('中间行三个相同: x24 倍', 'info');
+                printLine('中间行两个相同: x3 倍', 'info');
+                printLine('');
+            } else {
+                printLine('');
+                printLine('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━', 'art');
+                printLine('        🎲 DICE 骰子游戏', 'title');
+                printLine('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━', 'art');
+            }
+
+            printLine('Enter your bet amount...', 'prompt');
+            betInput.classList.add('active');
+            document.getElementById('betAmount').value = '';
+            document.getElementById('betAmount').focus();
+        }
+
+        // 下注
+        function placeBet() {
+            const betAmount = parseInt(document.getElementById('betAmount').value);
+
+            if (!betAmount || betAmount <= 0) {
+                printLine('⚠️ Please enter a valid amount!', 'lose');
+                return;
+            }
+
+            if (betAmount > money) {
+                printLine('');
+                printLine("💀 You don't have enough money!", 'lose');
+                printLine(`Your balance: ${money} $`, 'info');
+                return;
+            }
+
+            currentBet = betAmount;
+            money -= betAmount;
+            updateMoney();
+
+            printLine('');
+            printLine(`Bet placed: ${betAmount} $`, 'info');
+
+            hideAllOptions();
+
+            if (currentGame === 1) {
+                playCasino();
+            } else {
+                printLine('');
+                printLine('1: 🔮 Big or Small - 大小猜测', 'menu');
+                printLine('2: 🎯 Guess the Number - 猜数字', 'menu');
+                printLine('');
+                diceGameTypeDiv.classList.add('active');
+            }
+        }
+
+        // 老虎机游戏
+        function playCasino() {
+            slotMachine.classList.add('active');
+
+            // 动画效果
+            const slots = [];
+            for (let i = 1; i <= 9; i++) {
+                slots.push(document.getElementById('slot' + i));
+                slots[i-1].textContent = '?';
+                slots[i-1].classList.add('spinning');
+            }
+
+            // 生成随机数
+            const nums = [];
+            for (let i = 0; i < 9; i++) {
+                nums.push(Math.floor(Math.random() * 10));
+            }
+
+            // 依次停止
+            let delay = 200;
+            for (let i = 0; i < 9; i++) {
+                setTimeout(() => {
+                    slots[i].classList.remove('spinning');
+                    slots[i].textContent = nums[i];
+                }, delay * (i + 1));
+            }
+
+            // 显示结果
+            setTimeout(() => {
+                printLine('');
+                printLine('┌─────┬─────┬─────┐', 'art');
+                printLine(`│  ${nums[0]}  │  ${nums[1]}  │  ${nums[2]}  │`, 'art');
+                printLine('├─────┼─────┼─────┤', 'art');
+                printLine(`│  ${nums[3]}  │  ${nums[4]}  │  ${nums[5]}  │  ◄ PAY LINE`, 'art');
+                printLine('├─────┼─────┼─────┤', 'art');
+                printLine(`│  ${nums[6]}  │  ${nums[7]}  │  ${nums[8]}  │`, 'art');
+                printLine('└─────┴─────┴─────┘', 'art');
+                printLine('');
+
+                // 检查中间行
+                const n4 = nums[3], n5 = nums[4], n6 = nums[5];
+
+                if (n4 === n5 && n5 === n6) {
+                    const winAmount = currentBet * 24;
+                    money += winAmount;
+                    printLine('🌟 JACKPOT! THREE OF A KIND! 🌟', 'win');
+                    printLine(`Here is your money: ${winAmount} coins!`, 'win');
+                } else if (n4 === n5 || n5 === n6 || n4 === n6) {
+                    const winAmount = currentBet * 3;
+                    money += winAmount;
+                    printLine('✨ Lucky! Two matching! ✨', 'win');
+                    printLine(`Here is your money: ${winAmount} coins!`, 'win');
+                } else {
+                    printLine('💀 You lose the game', 'lose');
+                    printLine('No coin for you...', 'lose');
+                }
+
+                updateMoney();
+                checkGameOver();
+            }, delay * 10);
+        }
+
+        // 选择骰子游戏类型
+        function selectDiceGame(type) {
+            diceGameType = type;
+            diceValue = Math.floor(Math.random() * 6) + 1;
+            hideAllOptions();
+
+            if (type === 1) {
+                printLine('');
+                printLine('🔮 BIG or SMALL', 'title');
+                printLine('Big: 4, 5, 6 → x2', 'info');
+                printLine('Small: 1, 2, 3 → x2', 'info');
+                printLine('');
+                bigSmallOptions.classList.add('active');
+            } else {
+                printLine('');
+                printLine('🎯 GUESS THE NUMBER', 'title');
+                printLine('Correct guess → x5', 'info');
+                printLine('');
+                guessNumberOptions.classList.add('active');
+            }
+        }
+
+        // 绘制骰子
+        function drawDice(value) {
+            const diceVisual = document.getElementById('diceVisual');
+            diceVisual.innerHTML = '';
+
+            const dotPositions = {
+                1: [[1]],
+                2: [[0, 2]],
+                3: [[0, 1, 2]],
+                4: [[0, 2], [0, 2]],
+                5: [[0, 2], [1], [0, 2]],
+                6: [[0, 2], [0, 2], [0, 2]]
+            };
+
+            // 简单显示点数
+            for (let i = 0; i < value; i++) {
+                const dot = document.createElement('div');
+                dot.className = 'dot';
+                diceVisual.appendChild(dot);
+            }
+        }
+
+        // 显示骰子结果
+        function showDiceResult() {
+            diceDisplay.classList.add('active');
+            drawDice(diceValue);
+
+            printLine('');
+            printLine(`The number is: ${diceValue}`, 'info');
+
+            // ASCII骰子
+            const diceArt = {
+                1: [' _________ ', '|         |', '|    ●    |', '|         |', ' --------- '],
+                2: [' _________ ', '|  ●      |', '|         |', '|      ●  |', ' --------- '],
+                3: [' _________ ', '|  ●      |', '|    ●    |', '|      ●  |', ' --------- '],
+                4: [' _________ ', '|  ●   ●  |', '|         |', '|  ●   ●  |', ' --------- '],
+                5: [' _________ ', '|  ●   ●  |', '|    ●    |', '|  ●   ●  |', ' --------- '],
+                6: [' _________ ', '|  ●   ●  |', '|  ●   ●  |', '|  ●   ●  |', ' --------- ']
+            };
+
+            diceArt[diceValue].forEach(line => printLine(line, 'art'));
+        }
+
+        // 猜大小
+        function guessBigSmall(guess) {
+            hideAllOptions();
+            showDiceResult();
+
+            printLine('');
+            printLine(`Your guess: ${guess.toUpperCase()}`, 'info');
+
+            const isBig = diceValue >= 4;
+            const isSmall = diceValue <= 3;
+
+            if ((guess === 'big' && isBig) || (guess === 'small' && isSmall)) {
+                const winAmount = currentBet * 2;
+                money += winAmount;
+                printLine('');
+                printLine('🎉 You WIN the game! 🎉', 'win');
+                printLine(`Here is your money: ${winAmount} coins!`, 'win');
+            } else {
+                printLine('');
+                printLine('💀 You LOSE the game', 'lose');
+                printLine('No coins for you...', 'lose');
+            }
+
+            updateMoney();
+            checkGameOver();
+        }
+
+        // 猜数字
+        function guessNumber(guess) {
+            hideAllOptions();
+            showDiceResult();
+
+            printLine('');
+            printLine(`Your guess: ${guess}`, 'info');
+
+            if (guess === diceValue) {
+                const winAmount = currentBet * 5;
+                money += winAmount;
+                printLine('');
+                printLine('🎉🎉 PERFECT GUESS! 🎉🎉', 'win');
+                printLine(`Here is your money: ${winAmount} coins!`, 'win');
+            } else {
+                printLine('');
+                printLine('💀 Wrong number!', 'lose');
+                printLine('No coins for you...', 'lose');
+            }
+
+            updateMoney();
+            checkGameOver();
+        }
+
+        // 检查游戏结束
+        function checkGameOver() {
+            setTimeout(() => {
+                if (money <= 0) {
+                    gameOverOverlay.className = 'game-over-overlay active lose';
+                    document.getElementById('gameOverTitle').textContent = '☠ DEFEAT ☠';
+                    document.getElementById('gameOverMessage').textContent = 'You lost all your money... The house always wins.';
+                } else if (money >= WIN_TARGET) {
+                    gameOverOverlay.className = 'game-over-overlay active win';
+                    document.getElementById('gameOverTitle').textContent = '👑 VICTORY 👑';
+                    document.getElementById('gameOverMessage').textContent = `Incredible! You reached ${money} $! You beat the house!`;
+                } else {
+                    // 继续游戏
+                    printLine('');
+                    printLine('═══════════════════════════════════════════', 'art');
+                    printLine(`Current Balance: ${money} $`, 'info');
+                    printLine('═══════════════════════════════════════════', 'art');
+                    printLine('');
+                    printLine('1: 🎰 Casino - 老虎机', 'menu');
+                    printLine('2: 🎲 Dice - 骰子游戏', 'menu');
+                    printLine('');
+                    showMainMenu();
+                }
+            }, 1500);
+        }
+
+        // 重新开始
+        function restartGame() {
+            money = 1000;
+            currentGame = 0;
+            currentBet = 0;
+            diceGameType = 0;
+
+            updateMoney();
+            clearTerminal();
+            gameOverOverlay.classList.remove('active');
+            hideAllOptions();
+            showMainMenu();
+            init();
+        }
+
+        // 启动游戏
+        init();
+
+        // ==================== 主题切换模块 ====================
+        const themeConfig = {
+            gothic: {
+                title: 'Gothic Gambling',
+                subtitle: '「在黑暗中，命运低语」',
+                icon: '⛧',
+                decoration: '⛧ ✟ ☠ ✟ ⛧'
+            },
+            lotr: {
+                title: 'Middle-Earth Fortune',
+                subtitle: '「至尊魔戒，驭领众戒」',
+                icon: '⚔',
+                decoration: '⚔ ✦ ⚔ ✦ ⚔'
+            },
+            laputa: {
+                title: 'Laputa Casino',
+                subtitle: '「飛行石よ、力を貸して」',
+                icon: '✧',
+                decoration: '✧ ☁ ✧ ☁ ✧'
+            },
+            onepiece: {
+                title: 'Grand Line Casino',
+                subtitle: '「海贼王，我当定了！」',
+                icon: '☠',
+                decoration: '☠ ⚓ ☠ ⚓ ☠'
+            },
+            chinese: {
+                title: '龍騰赌坊',
+                subtitle: '「财源广进，吉祥如意」',
+                icon: '🏮',
+                decoration: '龍 ☯ 龍 ☯ 龍'
+            }
+        };
+
+        function switchTheme(theme) {
+            const body = document.body;
+            const config = themeConfig[theme];
+
+            // 移除所有主题类
+            body.classList.remove('gothic', 'lotr', 'laputa', 'onepiece', 'chinese');
+            // 添加新主题
+            body.classList.add(theme);
+
+            // 更新标题和装饰
+            document.getElementById('mainTitle').textContent = config.title;
+            document.getElementById('mainSubtitle').textContent = config.subtitle;
+            document.getElementById('moneyIcon').textContent = config.icon;
+            document.getElementById('moneyIcon2').textContent = config.icon;
+            document.getElementById('decoration').textContent = config.decoration;
+
+            // 更新按钮状态
+            document.querySelectorAll('.theme-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            document.querySelector(`.theme-btn.${theme}`).classList.add('active');
+
+            // 保存到localStorage
+            localStorage.setItem('gamblingTheme', theme);
+        }
+
+        // 页面加载时恢复主题
+        (function() {
+            const savedTheme = localStorage.getItem('gamblingTheme');
+            if (savedTheme && themeConfig[savedTheme]) {
+                switchTheme(savedTheme);
+            }
+        })();
+
+        // ==================== 策略测试模块 ====================
+
+        // 马丁格尔赌注序列
+        const MARTINGALE_BETS = [1, 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024];
+        const FIXED_BET = 50;
+        const WIN_THRESHOLD = 500000;
+
+        // 测试状态
+        let testRunning = false;
+        let testResults1 = null;
+        let testResults2 = null;
+
+        // 模拟一次老虎机游戏，返回结果
+        function simulateSlot() {
+            const nums = [];
+            for (let i = 0; i < 9; i++) {
+                nums.push(Math.floor(Math.random() * 10));
+            }
+            const n4 = nums[3], n5 = nums[4], n6 = nums[5];
+
+            if (n4 === n5 && n5 === n6) {
+                return { win: true, multiplier: 24, type: 'jackpot' };
+            } else if (n4 === n5 || n5 === n6 || n4 === n6) {
+                return { win: true, multiplier: 3, type: 'pair' };
+            } else {
+                return { win: false, multiplier: 0, type: 'lose' };
+            }
+        }
+
+        // 运行策略1：马丁格尔
+        async function runStrategy1() {
+            if (testRunning) return;
+
+            const rounds = parseInt(document.getElementById('test1Rounds').value) || 1000;
+            const initialMoney = parseInt(document.getElementById('test1Money').value) || 1000;
+
+            testRunning = true;
+            document.getElementById('test1Btn').disabled = true;
+            document.getElementById('progress1Container').style.display = 'block';
+
+            testResults1 = await runStrategyTest('martingale', rounds, initialMoney, 1);
+
+            document.getElementById('test1Btn').disabled = false;
+            testRunning = false;
+
+            displayResults([testResults1], ['马丁格尔策略']);
+        }
+
+        // 运行策略2：固定赌注
+        async function runStrategy2() {
+            if (testRunning) return;
+
+            const rounds = parseInt(document.getElementById('test2Rounds').value) || 1000;
+            const initialMoney = parseInt(document.getElementById('test2Money').value) || 1000;
+
+            testRunning = true;
+            document.getElementById('test2Btn').disabled = true;
+            document.getElementById('progress2Container').style.display = 'block';
+
+            testResults2 = await runStrategyTest('fixed', rounds, initialMoney, 2);
+
+            document.getElementById('test2Btn').disabled = false;
+            testRunning = false;
+
+            displayResults([testResults2], ['固定赌注策略']);
+        }
+
+        // 运行对比测试
+        async function runCompareTest() {
+            if (testRunning) return;
+
+            const rounds = parseInt(document.getElementById('testCompareRounds').value) || 1000;
+            const initialMoney = parseInt(document.getElementById('testCompareMoney').value) || 1000;
+
+            testRunning = true;
+            document.getElementById('testCompareBtn').disabled = true;
+            document.getElementById('progress1Container').style.display = 'block';
+            document.getElementById('progress2Container').style.display = 'block';
+
+            // 并行运行两个策略
+            const [result1, result2] = await Promise.all([
+                runStrategyTest('martingale', rounds, initialMoney, 1),
+                runStrategyTest('fixed', rounds, initialMoney, 2)
+            ]);
+
+            testResults1 = result1;
+            testResults2 = result2;
+
+            document.getElementById('testCompareBtn').disabled = false;
+            testRunning = false;
+
+            displayResults([testResults1, testResults2], ['马丁格尔策略', '固定赌注策略']);
+            displayComparison(testResults1, testResults2);
+        }
+
+        // 核心测试函数
+        async function runStrategyTest(strategyType, totalRounds, initialMoney, progressId) {
+            const progressFill = document.getElementById(`progress${progressId}Fill`);
+            const progressText = document.getElementById(`progress${progressId}Text`);
+            const testLog = document.getElementById('testLog');
+
+            let currentMoney = initialMoney;
+            let betIndex = 0; // 马丁格尔用
+            let totalBets = 0;
+            let totalWins = 0;
+            let totalLosses = 0;
+            let jackpots = 0;
+            let pairs = 0;
+            let maxMoney = initialMoney;
+            let minMoney = initialMoney;
+            let bankruptRound = -1;
+            let winRound = -1;
+            const moneyHistory = [initialMoney];
+
+            // 清空日志
+            if (progressId === 1) {
+                testLog.innerHTML = '';
+            }
+
+            const batchSize = Math.min(100, Math.ceil(totalRounds / 100));
+
+            for (let round = 1; round <= totalRounds; round++) {
+                // 检查是否破产
+                if (currentMoney <= 0) {
+                    if (bankruptRound === -1) {
+                        bankruptRound = round;
+                        addLog(testLog, `[${strategyType === 'martingale' ? '马丁格尔' : '固定赌注'}] 第${round}轮破产！`, 'bankrupt');
+                    }
+                    moneyHistory.push(0);
+                    continue;
+                }
+
+                // 检查是否达到目标
+                if (currentMoney >= WIN_THRESHOLD) {
+                    if (winRound === -1) {
+                        winRound = round;
+                        addLog(testLog, `[${strategyType === 'martingale' ? '马丁格尔' : '固定赌注'}] 第${round}轮达成50万目标！`, 'rich');
+                    }
+                    moneyHistory.push(currentMoney);
+                    continue;
+                }
+
+                // 计算赌注
+                let bet;
+                if (strategyType === 'martingale') {
+                    bet = MARTINGALE_BETS[betIndex % MARTINGALE_BETS.length];
+                } else {
+                    bet = FIXED_BET;
+                }
+
+                // 如果赌注超过余额，使用全部余额
+                if (bet > currentMoney) {
+                    bet = currentMoney;
+                }
+
+                // 扣除赌注
+                currentMoney -= bet;
+                totalBets += bet;
+
+                // 模拟游戏
+                const result = simulateSlot();
+
+                if (result.win) {
+                    const winAmount = bet * result.multiplier;
+                    currentMoney += winAmount;
+                    totalWins++;
+
+                    if (result.type === 'jackpot') {
+                        jackpots++;
+                    } else {
+                        pairs++;
+                    }
+
+                    // 马丁格尔：赢了回到起点
+                    if (strategyType === 'martingale') {
+                        betIndex = 0;
+                    }
+                } else {
+                    totalLosses++;
+                    // 马丁格尔：输了进入下一级
+                    if (strategyType === 'martingale') {
+                        betIndex++;
+                    }
+                }
+
+                // 更新最大最小值
+                maxMoney = Math.max(maxMoney, currentMoney);
+                minMoney = Math.min(minMoney, currentMoney);
+
+                // 记录历史
+                moneyHistory.push(currentMoney);
+
+                // 更新进度条（每batch更新一次）
+                if (round % batchSize === 0 || round === totalRounds) {
+                    const percent = Math.round((round / totalRounds) * 100);
+                    progressFill.style.width = `${percent}%`;
+                    progressFill.textContent = `${percent}%`;
+                    progressText.textContent = `第 ${round}/${totalRounds} 轮 | 当前余额: ${currentMoney} $`;
+
+                    // 让UI有机会更新
+                    await sleep(1);
+                }
+            }
+
+            // 最终结果
+            const finalProfit = currentMoney - initialMoney;
+            const winRate = totalRounds > 0 ? ((totalWins / totalRounds) * 100).toFixed(2) : 0;
+            const profitRate = initialMoney > 0 ? ((finalProfit / initialMoney) * 100).toFixed(2) : 0;
+
+            progressText.textContent = `测试完成！最终余额: ${currentMoney} $`;
+
+            return {
+                strategyType,
+                totalRounds,
+                initialMoney,
+                finalMoney: currentMoney,
+                profit: finalProfit,
+                profitRate: parseFloat(profitRate),
+                totalBets,
+                totalWins,
+                totalLosses,
+                winRate: parseFloat(winRate),
+                jackpots,
+                pairs,
+                maxMoney,
+                minMoney,
+                bankruptRound,
+                winRound,
+                moneyHistory
+            };
+        }
+
+        // 显示结果
+        function displayResults(results, names) {
+            const testResults = document.getElementById('testResults');
+            const resultsGrid = document.getElementById('resultsGrid');
+
+            testResults.style.display = 'block';
+            resultsGrid.innerHTML = '';
+
+            results.forEach((result, index) => {
+                const card = document.createElement('div');
+                card.className = 'result-card';
+                card.innerHTML = `
+                    <h4>${names[index]}</h4>
+                    <div class="result-stat">
+                        <span class="label">总轮数</span>
+                        <span class="value">${result.totalRounds}</span>
+                    </div>
+                    <div class="result-stat">
+                        <span class="label">初始资金</span>
+                        <span class="value">${result.initialMoney} $</span>
+                    </div>
+                    <div class="result-stat">
+                        <span class="label">最终资金</span>
+                        <span class="value ${result.finalMoney > result.initialMoney ? 'positive' : 'negative'}">${result.finalMoney} $</span>
+                    </div>
+                    <div class="result-stat">
+                        <span class="label">盈亏</span>
+                        <span class="value ${result.profit >= 0 ? 'positive' : 'negative'}">${result.profit >= 0 ? '+' : ''}${result.profit} $ (${result.profitRate >= 0 ? '+' : ''}${result.profitRate}%)</span>
+                    </div>
+                    <div class="result-stat">
+                        <span class="label">胜率</span>
+                        <span class="value">${result.winRate}%</span>
+                    </div>
+                    <div class="result-stat">
+                        <span class="label">Jackpot次数</span>
+                        <span class="value">${result.jackpots}</span>
+                    </div>
+                    <div class="result-stat">
+                        <span class="label">两连次数</span>
+                        <span class="value">${result.pairs}</span>
+                    </div>
+                    <div class="result-stat">
+                        <span class="label">最高资金</span>
+                        <span class="value positive">${result.maxMoney} $</span>
+                    </div>
+                    <div class="result-stat">
+                        <span class="label">最低资金</span>
+                        <span class="value negative">${result.minMoney} $</span>
+                    </div>
+                    <div class="result-stat">
+                        <span class="label">破产轮次</span>
+                        <span class="value ${result.bankruptRound > 0 ? 'negative' : ''}">${result.bankruptRound > 0 ? '第' + result.bankruptRound + '轮' : '未破产'}</span>
+                    </div>
+                    <div class="result-stat">
+                        <span class="label">达成50万</span>
+                        <span class="value ${result.winRound > 0 ? 'positive' : ''}">${result.winRound > 0 ? '第' + result.winRound + '轮' : '未达成'}</span>
+                    </div>
+                `;
+                resultsGrid.appendChild(card);
+            });
+
+            // 绘制图表
+            drawChart(results, names);
+        }
+
+        // 显示对比表格
+        function displayComparison(result1, result2) {
+            const table = document.getElementById('comparisonTable');
+            const tbody = document.getElementById('comparisonBody');
+
+            table.style.display = 'table';
+            tbody.innerHTML = '';
+
+            const metrics = [
+                { label: '最终资金', v1: result1.finalMoney, v2: result2.finalMoney, unit: '$', higher: true },
+                { label: '盈亏', v1: result1.profit, v2: result2.profit, unit: '$', higher: true },
+                { label: '盈亏率', v1: result1.profitRate, v2: result2.profitRate, unit: '%', higher: true },
+                { label: '胜率', v1: result1.winRate, v2: result2.winRate, unit: '%', higher: true },
+                { label: 'Jackpot次数', v1: result1.jackpots, v2: result2.jackpots, unit: '', higher: true },
+                { label: '最高资金', v1: result1.maxMoney, v2: result2.maxMoney, unit: '$', higher: true },
+                { label: '最低资金', v1: result1.minMoney, v2: result2.minMoney, unit: '$', higher: true },
+                { label: '破产轮次', v1: result1.bankruptRound, v2: result2.bankruptRound, unit: '', higher: false, special: 'bankrupt' },
+            ];
+
+            metrics.forEach(metric => {
+                const tr = document.createElement('tr');
+
+                let winner = '';
+                if (metric.special === 'bankrupt') {
+                    // 破产：-1表示未破产是好的
+                    if (metric.v1 === -1 && metric.v2 > 0) winner = '马丁格尔';
+                    else if (metric.v2 === -1 && metric.v1 > 0) winner = '固定赌注';
+                    else if (metric.v1 === -1 && metric.v2 === -1) winner = '平局';
+                    else if (metric.v1 > metric.v2) winner = '固定赌注'; // 破产越晚越好
+                    else if (metric.v2 > metric.v1) winner = '马丁格尔';
+                    else winner = '平局';
+                } else {
+                    if (metric.higher) {
+                        if (metric.v1 > metric.v2) winner = '马丁格尔';
+                        else if (metric.v2 > metric.v1) winner = '固定赌注';
+                        else winner = '平局';
+                    } else {
+                        if (metric.v1 < metric.v2) winner = '马丁格尔';
+                        else if (metric.v2 < metric.v1) winner = '固定赌注';
+                        else winner = '平局';
+                    }
+                }
+
+                const formatValue = (v, special) => {
+                    if (special === 'bankrupt') {
+                        return v === -1 ? '未破产' : `第${v}轮`;
+                    }
+                    return v + metric.unit;
+                };
+
+                tr.innerHTML = `
+                    <td>${metric.label}</td>
+                    <td>${formatValue(metric.v1, metric.special)}</td>
+                    <td>${formatValue(metric.v2, metric.special)}</td>
+                    <td style="color: ${winner === '平局' ? '#888' : '#ffd700'}">${winner}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // 绘制图表
+        function drawChart(results, names) {
+            const canvas = document.getElementById('moneyChart');
+            const ctx = canvas.getContext('2d');
+
+            // 设置canvas实际尺寸
+            const rect = canvas.parentElement.getBoundingClientRect();
+            canvas.width = rect.width - 20;
+            canvas.height = 180;
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            const colors = ['#ff4444', '#4444ff'];
+            const padding = 40;
+            const chartWidth = canvas.width - padding * 2;
+            const chartHeight = canvas.height - padding;
+
+            // 找到所有数据的最大最小值
+            let allMax = 0;
+            let allMin = Infinity;
+            let maxLength = 0;
+
+            results.forEach(result => {
+                result.moneyHistory.forEach(v => {
+                    allMax = Math.max(allMax, v);
+                    allMin = Math.min(allMin, v);
+                });
+                maxLength = Math.max(maxLength, result.moneyHistory.length);
+            });
+
+            // 如果范围太小，扩展一下
+            if (allMax === allMin) {
+                allMax = allMin + 100;
+                allMin = Math.max(0, allMin - 100);
+            }
+
+            const range = allMax - allMin;
+
+            // 绘制网格线和Y轴标签
+            ctx.strokeStyle = '#330000';
+            ctx.fillStyle = '#666';
+            ctx.font = '10px Courier New';
+
+            for (let i = 0; i <= 4; i++) {
+                const y = padding / 2 + (chartHeight / 4) * i;
+                ctx.beginPath();
+                ctx.moveTo(padding, y);
+                ctx.lineTo(canvas.width - 10, y);
+                ctx.stroke();
+
+                const value = Math.round(allMax - (range / 4) * i);
+                ctx.fillText(value, 5, y + 3);
+            }
+
+            // 绘制每条曲线
+            results.forEach((result, resultIndex) => {
+                const history = result.moneyHistory;
+                const step = chartWidth / (maxLength - 1);
+
+                ctx.strokeStyle = colors[resultIndex % colors.length];
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+
+                history.forEach((value, index) => {
+                    const x = padding + index * step;
+                    const y = padding / 2 + chartHeight - ((value - allMin) / range) * chartHeight;
+
+                    if (index === 0) {
+                        ctx.moveTo(x, y);
+                    } else {
+                        ctx.lineTo(x, y);
+                    }
+                });
+
+                ctx.stroke();
+            });
+
+            // 绘制图例
+            results.forEach((result, index) => {
+                ctx.fillStyle = colors[index % colors.length];
+                ctx.fillRect(canvas.width - 120, 10 + index * 20, 15, 10);
+                ctx.fillStyle = '#aaa';
+                ctx.fillText(names[index], canvas.width - 100, 18 + index * 20);
+            });
+
+            // 绘制基准线（初始资金）
+            if (results.length > 0) {
+                const initialY = padding / 2 + chartHeight - ((results[0].initialMoney - allMin) / range) * chartHeight;
+                ctx.strokeStyle = '#666';
+                ctx.setLineDash([5, 5]);
+                ctx.beginPath();
+                ctx.moveTo(padding, initialY);
+                ctx.lineTo(canvas.width - 10, initialY);
+                ctx.stroke();
+                ctx.setLineDash([]);
+            }
+        }
+
+        // 添加日志
+        function addLog(logElement, message, type = '') {
+            const line = document.createElement('div');
+            line.className = `log-line ${type}`;
+            line.textContent = message;
+            logElement.appendChild(line);
+            logElement.scrollTop = logElement.scrollHeight;
+
+            // 限制日志行数
+            while (logElement.children.length > 100) {
+                logElement.removeChild(logElement.firstChild);
+            }
+        }
+
+        // 睡眠函数
+        function sleep(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
+        }
+    </script>
+</body>
+</html>
